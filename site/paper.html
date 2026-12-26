@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>When dreaming beats thinking</title>
+<meta name="claude:search" content="A research paper draft by Canorum on when goal-free search, called dreaming, beats goal-directed search at the same budget. It has three proofs, two simulation studies with two figures, a fixed protocol for testing language models, limitations and references. Pale paper sheet with serif text on a dark page. An AI preprint or working paper.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="paper.css"></head><body>
+<header class="bar"><div class="in"><a class="logo" href="index.html"><canvas class="mini" width="25" height="25" aria-hidden="true"></canvas>Canorum</a><nav aria-label="Main"><a href="index.html">Home</a><a href="index.html#pricing">Pricing</a><a href="start.html">Setup</a><a href="science.html" class=sc aria-current=page>Science</a></nav><a class="btn" href="start.html">Start free</a></div></header>
+<main><article class="sheet">
+<h1>When Dreaming Beats Thinking</h1>
+<p class="sub">The price and the payoff of letting go of the goal</p>
+<p class="by">Canorum<br>Working draft, 25 December 2026. Not peer reviewed.</p>
+
+<div class="abs"><b>Abstract</b>
+<p>An intelligent system that always follows its most promising idea can be defeated by a problem full of promising ideas. We study the opposite policy. A <i>dreaming</i> search spends part of its budget ignoring how good an idea looks, then returns to check what it found. We prove three results. A purely goal-directed search must exhaust every attractive dead end before it can take a route that first looks worse. A search that dreams has an expected cost that depends on the length of the escape route and on how crowded each level of apparent quality is, and not directly on the size of the trap. Alternating two separate searches never costs more than twice the better one. In simulation, both effects are large. On problems built with 88,578 attractive wrong states and a budget of 10,000 steps, goal-directed search solved 0 of 20 runs and a half-dreaming search solved 157 of 200. On 1,660 ordinary puzzles, the same dreaming took 1.34 to 1.67 times as many steps on average. Two of our predictions failed, and we report them. Dreaming is therefore not a better way to think. It is insurance against one specific failure, and we state when it is worth buying. We end with a fixed protocol for testing the idea in language models, which has not yet been run.</p></div>
+
+<h2>1. Introduction</h2>
+<p>Most reasoning is pursuit. We have a goal, we judge which idea brings us closer, and we follow it. Search programs do this explicitly. Language models that reason step by step appear to do something similar.</p>
+<p>Pursuit has a known weakness. If the solution lies behind a step that looks like a mistake, a system that never takes steps that look like mistakes must first run out of everything else. When there are few alternatives, this costs little. When there are millions, the system fails while appearing to work hard, since every step it takes looks reasonable.</p>
+<p>Dreams have the opposite character. They are not organised around a goal, and they join things that do not belong together. Hoel (2021) proposed that this strangeness is their function: it keeps a brain from fitting too closely to one day's experience. That remains a hypothesis about brains. Here we take a narrower question that can be settled exactly.</p>
+<p><b>Given the same system and the same budget, are there problems that dreaming solves and thinking cannot?</b> We show that there are, say why, and measure what dreaming costs on every other kind of problem.</p>
+<h3>What is new here, and what is not</h3>
+<p>The mechanism is not new. Lehman and Stanley (2011) showed that search which ignores its objective can beat search which pursues it. Valenzano et al. (2014) improved a standard planner by choosing some states at random. The dreaming rule we use belongs to the family introduced by Xie et al. (2014), who grouped states by type and sampled across the types.</p>
+<p>Our contribution is an exact statement of when one budget is enough for dreaming and not for thinking, a measurement of the price on ordinary problems, an account of the predictions that failed, and a protocol that carries the question to language models.</p>
+
+<h2>2. Related work</h2>
+<h3>Search without objectives</h3>
+<p>In a hard maze, <a href="https://doi.org/10.1162/EVCO_a_00025">Lehman and Stanley (2011)</a> found that search for novelty succeeded in 39 of 40 runs, against 3 of 40 for search guided by the objective. They also reported a case with no significant advantage and wrote that the method is not a panacea. <a href="https://doi.org/10.1609/icaps.v24i1.13681">Valenzano et al. (2014)</a> found that adding random choices to greedy best-first search raised the number of planning tasks solved from 528 to about 585 of 790. <a href="https://doi.org/10.1609/aaai.v28i1.9036">Xie et al. (2014)</a> (not read in full) reported larger gains from sampling across types of state. No method is best on all problems (<a href="https://doi.org/10.1109/4235.585893">Wolpert and Macready 1997</a>, not read in full), so any claim for dreaming has to name the problems where it helps.</p>
+<h3>Sleep and insight in people</h3>
+<p>The human evidence is mixed. <a href="https://doi.org/10.1038/nature02223">Wagner et al. (2004)</a> (not read in full) reported that sleep helped people find a hidden rule. In <a href="https://doi.org/10.1126/sciadv.abj5866">Lacaux et al. (2021)</a>, 20 of 24 people who briefly entered light sleep found such a rule, against 15 of 49 who stayed awake, though the groups were formed afterwards and not by random assignment. <a href="https://doi.org/10.3389/fnhum.2018.00072">Schönauer et al. (2018)</a> found no benefit of sleep for classical insight problems. We use sleep as inspiration and not as evidence.</p>
+<h3>Dreaming in language models</h3>
+<p><a href="https://doi.org/10.48550/arXiv.2611.21648">Zou (2026)</a> tested the hypothesis of <a href="https://doi.org/10.1016/j.patter.2021.100244">Hoel (2021)</a> by corrupting the record from which an agent wrote its memory, and found no benefit on new tasks. <a href="https://doi.org/10.48550/arXiv.2601.07121">Sato (2026)</a> had models generate loose ideas and then judge them. Novelty scores tended to rise, but the scores came from another model and no comparison with ordinary reasoning at equal cost was reported. <a href="https://doi.org/10.48550/arXiv.2607.16256">Zahn et al. (2026)</a> found gains from joining distant subjects in one 8-billion-parameter model, which did not replicate in larger ones. We found no study that compares dreaming with harder thinking at an equal budget on problems with checkable answers. Our search was brief, so one may exist.</p>
+
+<h2>3. Definitions</h2>
+<p>A problem is a finite set of states joined by moves, with a start and a goal. Each state <i>x</i> has an <b>apparent distance</b> <i>h</i>(<i>x</i>), a number that says how far from the goal it looks. It may be wrong. Opening a state reveals its neighbours and costs one step. States that have been revealed but not opened are <i>waiting</i>.</p>
+<ul>
+<li><b>Thinking</b> always opens the waiting state with the smallest apparent distance. This is greedy best-first search.</li>
+<li><b>Dreaming</b> picks one level of apparent distance at random, giving each level that is present an equal chance, and then opens a random waiting state from that level. An idea that looks terrible gets the same chance as one that looks excellent.</li>
+<li><b>Mixed search</b> dreams with probability ω at each step and otherwise thinks. Checking whether an opened state is the goal is the waking step.</li>
+</ul>
+<p>Let <i>B</i> be the smallest number such that some route to the goal never looks worse than <i>B</i>. Every solution must pass through a state that looks at least that bad. The <b>trap</b> is the set of states that can be reached from the start through states that all look better than <i>B</i>. Its size is <i>M</i>. If the start already looks as bad as <i>B</i>, then <i>M</i> = 0 and there is no trap.</p>
+
+<h2>4. Theory</h2>
+<div class="st"><p><b>Proposition 1 (thinking must exhaust the trap).</b> Thinking needs at least <i>M</i> + 1 steps, whatever its tie-breaking.</p>
+<p><i>Proof.</i> The goal is not in the trap, since otherwise some route would never look as bad as <i>B</i>. Consider the time before any state with apparent distance at least <i>B</i> is opened. Every opened state is then in the trap. If a trap state <i>x</i> is still unopened, take a path to it inside the trap. The first unopened state on that path is waiting, and it looks better than <i>B</i>. Thinking therefore opens a state that looks better than <i>B</i>. So all <i>M</i> trap states are opened before any state that looks as bad as <i>B</i>, and the goal can only be opened after one of those, or is itself one. ∎</p></div>
+<div class="st"><p><b>Proposition 2 (dreaming can walk out).</b> Take any route of <i>L</i> moves from start to goal. Suppose that at most <i>K</i> levels are ever waiting at once, and that a waiting state of the route never shares its level with more than <i>c</i> − 1 other waiting states. Then the expected number of steps of mixed search is at most 1 + <i>LKc</i>/ω.</p>
+<p><i>Proof.</i> The first step opens the start. From then until the goal is opened, the first unopened state of the route is waiting. Each step dreams with probability ω, picks that state's level with probability at least 1/<i>K</i>, and picks the state with probability at least 1/<i>c</i>. So it is opened with probability at least ω/(<i>Kc</i>) per step. At most <i>L</i> such openings are needed, and each takes at most <i>Kc</i>/ω steps in expectation. Thinking steps can only open route states sooner. ∎</p></div>
+<div class="st"><p><b>Corollary (same budget, different outcome).</b> If a budget <i>N</i> satisfies 2(1 + <i>LKc</i>/ω) ≤ <i>N</i> ≤ <i>M</i>, then thinking never solves the problem within <i>N</i> steps, and mixed search solves it with probability at least one half.</p>
+<p><i>Proof.</i> The first part is Proposition 1. The second is Markov's inequality applied to Proposition 2. ∎</p></div>
+<div class="st"><p><b>Proposition 3 (the price is bounded).</b> Run thinking and dreaming as two separate searches, one step each in turn. The number of steps is at most twice that of whichever would have finished first alone.</p>
+<p><i>Proof.</i> If the faster one needs <i>T</i> steps alone, it has taken them after at most 2<i>T</i> steps in total. ∎</p></div>
+<h3>How this is possible</h3>
+<p>The size of the trap appears in the bound for thinking and not directly in the bound for dreaming. In a branching problem, <i>M</i> can grow exponentially with depth while <i>L</i> and <i>K</i> grow slowly. Thinking has to finish the attractive ideas before it can move on. Dreaming only has to notice that a different <i>kind</i> of idea exists, and there are far fewer kinds than ideas.</p>
+<p>The quantity <i>c</i> is where this can break. If the escape route starts to look like the trap, dreaming has to find it in a crowd. Section 5 shows that this happens.</p>
+
+<h2>5. Experiments</h2>
+<p>The predictions for each study were saved in the code before that study was run. They were not lodged with an outside registry. Every search counts the same thing: states opened.</p>
+<h3>5.1 Study 1: random puzzles, and a failed prediction</h3>
+<p>We generated 1,500 ice mazes and 1,500 letter-rewriting puzzles at random. The dreaming half of the search chose uniformly among all waiting states. We predicted that at a budget of one tenth of the reachable states, dreaming would solve more of the puzzles whose route has to climb by at least 3 in apparent distance.</p>
+<p><b>That prediction failed.</b> Among ice mazes with a climb of 3 to 5, thinking solved 18.2% within the budget and mixed search 11.7%. Above that, the figures were 3.3% and 1.6%. Dreaming's relative cost fell as the climb grew, as predicted, but it stayed a cost. A step that looks bad is not enough to defeat thinking. There must also be many attractive alternatives.</p>
+<p>The letter puzzles could not test the prediction, since only one of the 1,500 needed a climb of 3 or more. On the 46 that needed a climb of 1 or 2, mixed search took slightly fewer steps than thinking (a ratio of 1.09). On the 1,453 with no climb it took more (a ratio of 0.73).</p>
+<h3>5.2 Study 2: the trap</h3>
+<p>We then defined trap size, changed the dreaming rule to the one in Section 3, wrote new predictions, and built ten problems with the same 12-move escape route and between 9 and 88,578 attractive wrong states.</p>
+<figure><img src="fig_trap.png" alt="Line plot of steps to solve against trap size, both on log scales. Goal-only search rises in a straight line to 88,585 steps. Half-dreaming search rises more slowly to 3,234."><figcaption><b>Figure 1. Thinking pays for every attractive wrong idea. Dreaming pays for far fewer.</b> Points are geometric means of 60 runs, or 20 runs for the two largest traps. Bands run from the 10th to the 90th percentile of runs. Both axes are logarithmic.</figcaption></figure>
+<p>On the largest problem, thinking took 88,585 steps in every run. Mixed search took 3,234 on average (geometric mean), about 27 times fewer. The spread is wide: one run in ten took more than about 20,000 steps. We had predicted a roughly constant cost for dreaming, and that was too optimistic. Once the escape route starts to look as good as the trap, its states share their levels with many others, and <i>c</i> grows.</p>
+<div class="scroll"><table><caption><b>Table 1. The largest trap with a fixed budget of 10,000 steps.</b> These are new runs. Intervals are exact 95% binomial intervals. The zero in the first row also follows from Proposition 1.</caption><thead><tr><th>Search</th><th class="n">Solved</th><th class="n">Rate</th><th class="n">95% interval</th></tr></thead><tbody>
+<tr><td>Thinking (greedy)</td><td class="n">0 of 20</td><td class="n">0%</td><td class="n">0 to 17%</td></tr><tr><td>A*</td><td class="n">0 of 20</td><td class="n">0%</td><td class="n">0 to 17%</td></tr><tr><td>Breadth-first</td><td class="n">0 of 20</td><td class="n">0%</td><td class="n">0 to 17%</td></tr><tr><td>Half thinking, half uniform random</td><td class="n">4 of 200</td><td class="n">2%</td><td class="n">0.5 to 5%</td></tr><tr><td><b>Half thinking, half dreaming</b></td><td class="n"><b>157 of 200</b></td><td class="n"><b>78.5%</b></td><td class="n"><b>72 to 84%</b></td></tr><tr><td>Dreaming only</td><td class="n">168 of 200</td><td class="n">84%</td><td class="n">78 to 89%</td></tr></tbody></table></div>
+<p>Randomness alone does not explain the result. Mixing in uniformly random choices solved 2%. What matters is giving equal weight to each <i>degree of apparent wrongness</i>, so that a crowd of similar ideas counts once.</p>
+<p>Proposition 1 held in all 1,670 problems of this study. That is a check of the code, since the proposition is proved.</p>
+<h3>5.3 The price on ordinary problems</h3>
+<figure><img src="fig_cost.png" alt="Dot plot of the relative steps of half-dreaming search. Ice mazes 1.34 times, water jugs 1.38 times, 8-puzzle 1.67 times."><figcaption><b>Figure 2. On ordinary puzzles, dreaming costs more on average.</b> Dots are geometric means over puzzles, with 95% bootstrap intervals in blue. Grey bars hold the middle 95% of puzzles. There were ten runs per puzzle for ice mazes and water jugs, and five for the 8-puzzle.</figcaption></figure>
+<p>We drew 800 ice mazes, 800 water-jug problems and 60 8-puzzles at random, without selecting for difficulty. Mixed search needed 1.34 times as many steps on ice mazes (95% interval 1.31 to 1.36), 1.38 times on water jugs (1.34 to 1.42) and 1.67 times on the 8-puzzle (1.50 to 1.87). It was faster on 11%, 17% and 12% of puzzles.</p>
+<p>We had predicted that dreaming would win on water jugs, because apparent distance is a poor guide there. <b>That prediction also failed.</b> By our definition, none of the 800 jug problems contained a trap. A poor guide is not the same as a trap.</p>
+<p>In ice mazes, dreaming's relative cost fell as the trap grew (Spearman correlation 0.39 between trap size and relative advantage). With more than 30 trap states the two searches were about equal. The bound in Proposition 3 needs separate searches. Our mixed search shares its waiting states, so it has no such guarantee, and on its worst single puzzle it needed 6.6 times as many steps.</p>
+
+<h2>6. A test for language models</h2>
+<p>A language model does not keep a visible list of waiting ideas, so nothing above proves that dreaming will help one. It suggests what to test. <b>The following protocol was fixed before any run, and we have no results from it.</b></p>
+<ul>
+<li><b>Problems.</b> Twenty puzzles in four families: number puzzles that need fractions, water jugs, letter rewriting and ice mazes. Each was shown to have a solution by exhaustive search. A second, harder set of twenty is ready.</li>
+<li><b>Thinking condition.</b> Three requests: work step by step, look for mistakes and try harder, then answer.</li>
+<li><b>Dreaming condition.</b> Three requests: imagine strange versions without solving, wake and test what they suggest, then answer. The final request has the same wording in both conditions.</li>
+<li><b>Scoring.</b> A program checks every answer. No model judges another.</li>
+<li><b>Decision.</b> We compare the puzzles that only one condition solved, with a two-sided exact sign test at 5%. If 17 or more puzzles are solved by both or by neither, the set is declared too easy or too hard.</li>
+</ul>
+<p>Twenty puzzles can only detect a large effect. A positive result would justify a larger study and would not settle the question. Requests are equal between conditions, but hidden computation cannot be observed, so the budgets are matched only approximately. Section 5.3 gives a reason to expect no benefit unless the puzzles contain real traps, and we have not measured their traps as a model would see them.</p>
+
+<h2>7. Discussion</h2>
+<p>It is tempting to say that dreaming is a higher form of thought. Our results do not support that. On most problems we generated, thinking was cheaper. What dreaming offers is narrower and harder to replace: when a problem is full of attractive dead ends, no amount of extra effort <i>of the same kind</i> is efficient, because each additional step goes into the same trap.</p>
+<p>This suggests a practical rule. An agent should not dream all the time. It should dream when it has many ideas that look equally good, has been following them for a while, and is no closer. Recognising that state from the inside is an open problem, and we think it is the most useful one to solve next.</p>
+<p>It also separates a dream from a hallucination. Both produce things that are not there. A dreaming search never accepts a state because it was imagined. It accepts only what passes the check on waking. A system that cannot check should not dream.</p>
+
+<h2>8. Limitations</h2>
+<ul>
+<li>The large effect comes from problems we designed to contain a trap. They show that the effect exists and how it grows, not how often such problems occur.</li>
+<li>The ordinary puzzles are small and come from a few families. Other families could favour either method.</li>
+<li>Greedy search is a simple model of thinking. A* and breadth-first search failed on the largest trap too, but modern planners combine several guides and might not.</li>
+<li>We fixed the share of dreaming at one half and did not tune it. Another share might cost less.</li>
+<li>Study 2 followed from the failure of Study 1, and the dreaming rule changed between them. The trap experiment should be repeated by others.</li>
+<li>Nothing here is evidence about human dreams or about language models.</li>
+<li>The related work was found by a brief search, and most papers were read through automatic summaries of their full text. Exact figures quoted from them should be checked against the originals.</li>
+</ul>
+
+<h2>9. Conclusion</h2>
+<p>Thinking follows what looks right. That is usually wise, and our experiments show it is usually cheaper. But for every such thinker there are problems it cannot solve within its budget, and that it could usually solve by spending half the same budget on ideas that look wrong. We gave the condition, proved it and measured it. Whether machines that reason in language fall into the same traps is now a question with a test attached.</p>
+
+<h2>Statement on methods and authorship</h2>
+<p>The text, proofs, code and simulations were produced with Claude, an AI model made by Anthropic, under the direction of the project's founder. No independent expert has yet checked the proofs or the code. There was no outside funding.</p>
+
+<h2>References</h2>
+<ul class="refs">
+<li>Hoel, E. (2021). The overfitted brain: Dreams evolved to assist generalization. <i>Patterns</i>. <a href="https://doi.org/10.1016/j.patter.2021.100244">doi.org/10.1016/j.patter.2021.100244</a></li>
+<li>Lacaux, C., Andrillon, T., Bastoul, C., et al. (2021). Sleep onset is a creative sweet spot. <i>Science Advances</i>. <a href="https://doi.org/10.1126/sciadv.abj5866">doi.org/10.1126/sciadv.abj5866</a></li>
+<li>Lehman, J., and Stanley, K. O. (2011). Abandoning objectives: Evolution through the search for novelty alone. <i>Evolutionary Computation</i>. <a href="https://doi.org/10.1162/EVCO_a_00025">doi.org/10.1162/EVCO_a_00025</a></li>
+<li>Sato, M. (2026). ReMIND: Orchestrating modular large language models for controllable serendipity. Preprint. <a href="https://doi.org/10.48550/arXiv.2601.07121">arXiv:2601.07121</a></li>
+<li>Schönauer, M., Brodt, S., Pöhlchen, D., et al. (2018). Sleep does not promote solving classical insight problems and magic tricks. <i>Frontiers in Human Neuroscience</i>. <a href="https://doi.org/10.3389/fnhum.2018.00072">doi.org/10.3389/fnhum.2018.00072</a></li>
+<li>Valenzano, R., Sturtevant, N. R., Schaeffer, J., and Xie, F. (2014). A comparison of knowledge-based GBFS enhancements and knowledge-free exploration. <i>ICAPS</i>. <a href="https://doi.org/10.1609/icaps.v24i1.13681">doi.org/10.1609/icaps.v24i1.13681</a></li>
+<li>Wagner, U., Gais, S., Haider, H., et al. (2004). Sleep inspires insight. <i>Nature</i>. <a href="https://doi.org/10.1038/nature02223">doi.org/10.1038/nature02223</a></li>
+<li>Wolpert, D. H., and Macready, W. G. (1997). No free lunch theorems for optimization. <i>IEEE Transactions on Evolutionary Computation</i>. <a href="https://doi.org/10.1109/4235.585893">doi.org/10.1109/4235.585893</a></li>
+<li>Xie, F., Müller, M., Holte, R., and Imai, T. (2014). Type-based exploration with multiple search queues for satisficing planning. <i>AAAI</i>. <a href="https://doi.org/10.1609/aaai.v28i1.9036">doi.org/10.1609/aaai.v28i1.9036</a></li>
+<li>Zahn, O., Evans, J., and Eagleman, D. (2026). Discovery by dreaming: Cross-domain recombination in artificial memory. Preprint. <a href="https://doi.org/10.48550/arXiv.2607.16256">arXiv:2607.16256</a></li>
+<li>Zou, E. (2026). Can an LLM dream? Testing the overfitted brain hypothesis on an agent with text memory. Preprint. <a href="https://doi.org/10.48550/arXiv.2611.21648">arXiv:2611.21648</a></li>
+</ul>
+</article></main>
+<footer class="end"><div class="in"><div class="cols"><div><a class="logo" href="index.html"><canvas class="mini" width="25" height="25" aria-hidden="true"></canvas>Canorum</a><a class="btn" href="start.html">Start free</a></div><div><b>Product</b><a href="index.html#how">Watch it dream</a><a href="index.html#mine">Dream for me</a><a href="index.html#play">Play with it</a><a href="index.html#pricing">Pricing</a></div><div><b>Build</b><a href="start.html">Setup</a><a href="start.html#tools">The six tools</a><a href="start.html#swarm">Run a swarm</a></div><div><b>Research</b><a href="science.html">Science</a><a href="paper.html">Dreaming paper</a><a href="swarm.html">Swarm paper</a><a href="test.html">The open test</a></div></div><div class="low"><span>Canorum, December 2026. Other names and logos belong to their owners, who don't endorse Canorum.</span><div class="row" style="gap:0"><!--snd--><button class="txt still-b">Pause motion</button></div></div></div><div class="giant" aria-hidden="true"><canvas class="mini" width="25" height="25"></canvas><div class="word">Canorum</div></div></footer>
+<script src="bg.js"></script><script src="dreamer.js"></script></body></html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Canorum test</title>
+<meta name="claude:search" content="An experiment page where one AI works on twenty hard puzzles in two ways: thinking harder, or dreaming first. A person starts each round, watches two halves fill with solved puzzles, and can open every puzzle to see both answers and working. Code checks the answers. Dark, pixel-lettered split screen in black and blue. An AI reasoning benchmark and head-to-head test by Canorum.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<style>
+:root{--w:#04060d;--k:#e8f2ff;--p:#5cb0ff;--q:#0a1022;--g:#111b38}
+
+h1,h2{font-weight:400!important;letter-spacing:0!important}
+</style>
+</head>
+<body>
+<style>
+.head{padding-block:34px 28px;display:grid;gap:12px}
+.duel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.half{padding:26px max(3vw,18px) 30px;display:grid;gap:14px;align-content:start;overflow:hidden}
+.half:first-child{background:var(--g)}.half:last-child{background:var(--p);--k:#04060d;color:#04060d}
+
+.half svg{display:block;width:100%;height:auto}
+.num{font:400 clamp(60px,12vw,140px)/.85 var(--px)}
+.num small{font:600 18px var(--tx)}
+.cells{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.cells i{aspect-ratio:1;border-radius:0;box-shadow:inset 0 0 0 2px var(--k)}
+.cells i.ok{background:var(--k)}.cells i.no{background:linear-gradient(135deg,transparent 47%,var(--k) 47% 53%,transparent 53%)}
+.go path.t{stroke-dasharray:8 10;animation:go 1s linear infinite}@keyframes go{to{stroke-dashoffset:-18}}
+.now{min-height:1.5em;font-weight:500}
+@media(max-width:560px){.cells{grid-template-columns:repeat(5,minmax(0,1fr))}.half{padding-inline:16px}}
+</style>
+<header class="bar"><div class="in"><a class="logo" href="index.html"><canvas class="mini" width="25" height="25" aria-hidden="true"></canvas>Canorum</a><nav aria-label="Main"><a href="index.html">Home</a><a href="index.html#pricing">Pricing</a><a href="start.html">Setup</a><a href="science.html" class=sc aria-current=page>Science</a></nav><a class="btn" href="start.html">Start free</a></div></header>
+<header class="in head">
+<h1>Can dreaming solve what thinking can't?</h1>
+<p>One AI gets twenty hard puzzles, twice. Once it thinks harder. Once it dreams first. Both get the same number of requests, and code checks the answers.</p>
+</header>
+<main>
+<section class="duel" aria-label="Score">
+<div class="half" id="ht"><h2>Think</h2>
+<svg viewBox="0 0 400 110" aria-hidden="true"><path class="t" d="M20 74H380" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="20" cy="74" r="13" fill="currentColor"/><circle cx="380" cy="74" r="10" fill="#111b38" stroke="currentColor" stroke-width="5"/></svg>
+<div class="num"><span id="nt">0</span><small> solved</small></div><div class="cells" id="ct"></div><p class="now" id="st"></p></div>
+<div class="half" id="hd"><h2>Dream</h2>
+<svg viewBox="0 0 400 110" aria-hidden="true"><path class="t" d="M20 74C50 10 120 5 130 45S80 95 95 55 190 5 215 45 170 105 165 70 250 5 290 35 320 100 345 95 370 85 380 74" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="20" cy="74" r="13" fill="currentColor"/><circle cx="380" cy="74" r="10" fill="#5cb0ff" stroke="currentColor" stroke-width="5"/></svg>
+<div class="num"><span id="nd">0</span><small> solved</small></div><div class="cells" id="cd"></div><p class="now" id="sd"></p></div>
+</section>
+
+<style>
+.ctl{padding-block:28px 44px;display:grid;gap:16px}
+#verdict{font-size:clamp(24px,3.2vw,34px);font-weight:500;letter-spacing:-.02em;line-height:1.15;max-width:32ch}
+.split{display:flex;height:58px;border-radius:0;overflow:hidden;gap:3px}
+.split div{display:grid;place-items:center;font-weight:700;overflow:hidden}
+.key{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 18px}
+.key span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:0;margin-right:8px;vertical-align:-1px;background:var(--c)}
+</style>
+<section class="in ctl">
+<div class="row"><button id="run" disabled>Start round 1</button><button id="stop" class="alt" hidden>Stop</button>
+<label for="lvl">Puzzles</label><select id="lvl"><option value="standard">Hard</option><option value="harder">Harder</option></select>
+<button id="copy" class="alt">Copy results</button><button id="clear" class="alt">Clear this level</button></div>
+<p id="msg" role="status">Getting ready</p>
+<p id="cost">Each round is four puzzles and six requests to Claude, counted towards your own usage. All five rounds make thirty.</p>
+<p id="verdict"></p>
+<div id="who" style="display:grid;gap:12px"></div>
+</section>
+
+<style>
+.list{background:var(--q);padding-block:44px 54px}
+#puz details,#notes details{border-top:2px solid var(--k)}#puz details:last-child{border-bottom:2px solid var(--k)}
+summary{cursor:pointer;display:grid;font-size:17px;grid-template-columns:2.2em minmax(0,1fr) 5.6em 5.6em;gap:8px;padding:12px 0;min-height:48px;align-items:center;font-weight:500;list-style:none}
+summary::after{content:none!important}
+.body{padding:4px 0 24px;display:grid;gap:14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.two>div{background:var(--w);border-radius:0;padding:14px 16px;overflow-wrap:anywhere;display:grid;gap:4px;align-content:start}
+pre{margin:0;overflow-x:auto;font:16px/1.35 ui-monospace,Menlo,Consolas,monospace}
+.note{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}
+.yes{font-weight:700}
+@media(max-width:560px){.two{grid-template-columns:minmax(0,1fr)}summary{grid-template-columns:1.6em minmax(0,1fr) 4em 4em;font-size:16px}}
+</style>
+<section class="list"><div class="in" style="display:grid;gap:18px">
+<h2>Every puzzle, every answer</h2>
+<div><div id="top" style="display:grid;grid-template-columns:2.2em minmax(0,1fr) 5.6em 5.6em;gap:8px;padding-bottom:8px;font-weight:700"><span></span><span>Puzzle</span><span>Think</span><span>Dream</span></div><div id="puz"></div></div>
+<h2 style="margin-top:20px">What each side wrote</h2>
+<div id="notes"><p>The working from each round appears here once it has run.</p></div>
+</div></section>
+</main>
+
+<style>
+.how{padding-block:48px}.how .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 48px}.how h2{grid-column:1/-1}
+.how h3{font-size:21px;margin-bottom:6px}
+@media(max-width:560px){.how .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+<footer class="how"><div class="in"><h2>The rules, fixed before the first run</h2>
+<div><h3>Thinking</h3><p>Request one works step by step. Request two hunts for mistakes and tries harder. Request three answers.</p></div>
+<div><h3>Dreaming</h3><p>Request one may not solve anything. It breaks assumptions and imagines strange versions. Request two wakes up and tests what the dream suggests. Request three answers, with the same wording as the thinking side.</p></div>
+<div><h3>What counts as a win</h3><p>All twenty puzzles are done, and dreaming wins the puzzles only one side solved by so much that a coin flip would do it less than 5% of the time. Six to nil is enough. Five to nil isn't.</p></div>
+<div><h3>What it can't show</h3><p>Requests are equal, but this page can't see how much hidden thinking each one uses, so the budget is close and not exact. Twenty puzzles are a first look. A win here means a bigger test is worth running.</p></div>
+</div></footer>
+<footer class="end"><div class="in"><div class="cols"><div><a class="logo" href="index.html"><canvas class="mini" width="25" height="25" aria-hidden="true"></canvas>Canorum</a><a class="btn" href="start.html">Start free</a></div><div><b>Product</b><a href="index.html#how">Watch it dream</a><a href="index.html#mine">Dream for me</a><a href="index.html#play">Play with it</a><a href="index.html#pricing">Pricing</a></div><div><b>Build</b><a href="start.html">Setup</a><a href="start.html#tools">The six tools</a><a href="start.html#swarm">Run a swarm</a></div><div><b>Research</b><a href="science.html">Science</a><a href="paper.html">Dreaming paper</a><a href="swarm.html">Swarm paper</a><a href="test.html">The open test</a></div></div><div class="low"><span>Canorum, December 2026. Other names and logos belong to their owners, who don't endorse Canorum.</span><div class="row" style="gap:0"><!--snd--><button class="txt still-b">Pause motion</button></div></div></div><div class="giant" aria-hidden="true"><canvas class="mini" width="25" height="25"></canvas><div class="word">Canorum</div></div></footer>
+
+<script src="bg.js"></script><script src="dreamer.js"></script>
+<script src="core.js"></script>
+<script src="bank.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),{K,check}=TVD,KEY='tvd-v1';
+let S={level:'standard',standard:[],harder:[]},sample=null,ctl=null,busy=false;
+const valid=x=>x&&['standard','harder'].every(l=>Array.isArray(x[l])&&x[l].every(r=>r&&r.a&&r.n))&&x[x.level];
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const rounds=()=>S[S.level],puz=r=>BANK[S.level].slice(r*4,r*4+4);
+const result=(p,side)=>{const r=rounds()[Math.floor((p.id-1)/4)];return r?{...check(p,r.a[side]?.[p.id]),a:r.a[side]?.[p.id]}:null};
+const chance=(a,b)=>{const n=a+b;if(!n)return 1;let c=1,s=0;for(let i=0;i<=Math.min(a,b);i++){s+=c;c=c*(n-i)/(i+1)}return Math.min(1,2*s/2**n)};
+const tally=()=>{const o={both:0,think:0,dream:0,none:0};for(const p of BANK[S.level]){const t=result(p,'think'),d=result(p,'dream');if(t)o[t.ok?d.ok?'both':'think':d.ok?'dream':'none']++}return o};
+function verdict(o,done){
+ if(!done)return'Nothing has run yet. Nobody knows who wins.';
+ if(done<5)return`After ${done*4} of 20 puzzles: ${o.dream} solved only by dreaming, ${o.think} only by thinking.`;
+ if(o.both>=17)return'Too easy. Both sides solved nearly everything, so this level can\'t tell them apart.';
+ if(o.none>=17)return'Too hard. Neither side solved much, so this level can\'t tell them apart.';
+ const p=chance(o.dream,o.think);
+ if(p<.05)return o.dream>o.think?'Dreaming won this test. It solved puzzles that thinking didn\'t.':'Thinking won this test. Dreaming made it worse.';
+ return'No clear winner. The gap could easily be luck.'}
+const show=a=>Array.isArray(a)?a.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(', '):typeof a==='object'&&a?JSON.stringify(a):String(a??'None');
+function draw(){
+ const done=rounds().length,o=tally(),B=BANK[S.level];
+ $('nt').textContent=o.both+o.think;$('nd').textContent=o.both+o.dream;
+ for(const[i,s]of[['ct','think'],['cd','dream']]){$(i).innerHTML=B.map(p=>{const r=result(p,s);return`<i class="${r?r.ok?'ok':'no':''}"></i>`}).join('')}
+ $('verdict').textContent=verdict(o,done);
+ const W=[['Only thinking',o.think,'#9db2d8'],['Both',o.both,'#e8f2ff'],['Neither',o.none,'#24345f'],['Only dreaming',o.dream,'#5cb0ff']];
+ $('who').innerHTML=done?`<div class="split" aria-hidden="true">${W.filter(w=>w[1]).map(w=>`<div style="flex:${w[1]};background:${w[2]};color:${w[0]==='Neither'?'#e8f2ff':'#04060d'}">${w[1]}</div>`).join('')}</div><div class="key">${W.map(w=>`<span style="--c:${w[2]}">${w[0]}: ${w[1]}</span>`).join('')}</div>`:'';
+ const open=new Set([...$('puz').querySelectorAll('details[open]')].map(d=>d.dataset.i));
+ $('puz').innerHTML=B.map(p=>{const t=result(p,'think'),d=result(p,'dream'),w=r=>r?r.ok?'Solved':'Missed':'Waiting',txt=K[p.kind].text(p).split('\n');
+  const col=(n,r)=>`<div><b>${n}</b>${r?`<span>${esc(show(r.a))}</span><span class="${r.ok?'yes':''}">${esc(r.why)}</span>`:'<span>Not run yet</span>'}</div>`;
+  return`<details data-i="${p.id}" ${open.has(''+p.id)?'open':''}><summary><span>${p.id}</span><span>${K[p.kind].name}</span><span>${w(t)}</span><span>${w(d)}</span></summary><div class="body"><p>${esc(txt[0])}</p>${txt[1]?`<pre>${esc(txt.slice(1).join('\n'))}</pre>`:''}<div class="two">${col('Think',t)}${col('Dream',d)}</div></div></details>`}).join('');
+ $('notes').innerHTML=done?rounds().map((r,i)=>`<details><summary style="grid-template-columns:minmax(0,1fr)">Round ${i+1}</summary><div class="two">${['think','dream'].map(s=>`<div><b>${s==='think'?'Think':'Dream'}</b><div class="note">${esc(r.n[s].join('\n\n- - -\n\n'))}</div></div>`).join('')}</div></details>`).join(''):'<p>The working from each round appears here once it has run.</p>';
+ $('lvl').value=S.level;$('lvl').disabled=$('clear').disabled=busy;$('copy').disabled=!done;
+ $('run').hidden=done>=5;$('run').disabled=busy||!sample;$('run').textContent=`Start round ${done+1}`}
+
+const parse=t=>{const i=t.indexOf('{'),j=t.lastIndexOf('}');try{const o=JSON.parse(t.slice(i,j+1));return o.answers&&typeof o.answers==='object'?o.answers:o}catch{return{}}};
+async function side(s,list,signal){
+ const board=list.map(p=>`<puzzle id="${p.id}">\n${K[p.kind].text(p)}\nAnswer format: ${K[p.kind].form}\n</puzzle>`).join('\n\n'),L='Write at most 700 words of notes.',box=$(s==='think'?'st':'sd');
+ const ask=async p=>(await sample(p,{signal,modelTier:'default',cache:false})).text;
+ const base=`Here are four puzzles. Each one has a solution, but the obvious approach usually fails.\n\n${board}\n\n`;
+ const steps=s==='think'
+ ?[['Thinking it through',()=>base+`Work through all four carefully, step by step. Note your best answer for each. ${L}`],
+   ['Thinking harder',a=>base+`Your earlier notes:\n<notes>\n${a}\n</notes>\n\nCheck each answer strictly against its rules. Where one is wrong or missing, think harder and solve it. ${L}`]]
+ :[['Dreaming',()=>base+`Do not solve these yet. You are dreaming. For each puzzle, say what the obvious approach is and let go of it. Then imagine at least three strange versions: run time backwards from the goal, make a useless piece the most important one, move away from the goal on purpose, or borrow how something unrelated works. Follow the odd images and write down every unexpected move they suggest. ${L}`],
+   ['Waking up',a=>base+`Your dream:\n<notes>\n${a}\n</notes>\n\nYou are awake now. Use the dream's most promising ideas to solve all four. Check each answer strictly against its rules and drop any idea that fails. ${L}`]];
+ const n=[];for(const[l,f]of steps){box.textContent=l;n.push(await ask(f(n.join('\n\n'))))}
+ box.textContent='Answering';
+ const t=await ask(base+`Your notes so far:\n<notes>\n${n.join('\n\n')}\n</notes>\n\nGive your final answer to all four. Check each one against its rules first. Return only JSON, with the puzzle ids as keys: {"answers":{${list.map(p=>`"${p.id}":...`).join(',')}}}`);
+ n.push(t);box.textContent='Done';return{a:parse(t),n}}
+
+const WHY={not_granted:'This page needs your permission to use Claude. Press start again to allow it.',rate_limited:'Claude is at its limit for now. Your finished rounds are kept, so carry on later.'};
+$('run').onclick=async()=>{
+ if(busy||!sample||rounds().length>=5)return;busy=true;const me=ctl=new AbortController,lv=S.level,r=rounds().length;$('stop').hidden=false;draw();$('msg').textContent='Running. A round can take a few minutes. Keep this page open.';$('ht').classList.add('go');$('hd').classList.add('go');
+ try{const[t,d]=await Promise.all(['think','dream'].map(s=>side(s,puz(r),me.signal)));if(me.signal.aborted)throw{};S[lv].push({a:{think:t.a,dream:d.a},n:{think:t.n,dream:d.n}});store();$('msg').textContent=S[lv].length<5?`Round ${r+1} is done and saved in this browser.`:'All twenty are done.'}
+ catch(e){const stopped=me.signal.aborted;me.abort();$('msg').textContent=stopped?'Stopped. This round was thrown away for both sides.':(WHY[e?.code]||'The round broke off, so it was thrown away for both sides. Press start to run it again.')}
+ finally{busy=false;$('stop').hidden=true;$('st').textContent=$('sd').textContent='';$('ht').classList.remove('go');$('hd').classList.remove('go');draw()}};
+$('stop').onclick=()=>ctl?.abort();
+$('lvl').onchange=e=>{S.level=e.target.value;store();draw()};
+let sure=0;$('clear').onclick=()=>{if(!sure&&rounds().length){sure=setTimeout(()=>{sure=0;$('clear').textContent='Clear this level'},4000);$('clear').textContent='Press again to clear';return}clearTimeout(sure);sure=0;$('clear').textContent='Clear this level';S[S.level]=[];store();draw()};
+$('copy').onclick=async()=>{const o=tally(),t=`Think vs dream, ${S.level} level, ${rounds().length*4} of 20 puzzles\nThink solved ${o.both+o.think}. Dream solved ${o.both+o.dream}.\nOnly think: ${o.think}. Only dream: ${o.dream}. Both: ${o.both}. Neither: ${o.none}.\n`+BANK[S.level].slice(0,rounds().length*4).map(p=>{const a=result(p,'think'),b=result(p,'dream');return`${p.id} ${K[p.kind].name}: think ${a.ok?'solved':'missed ('+a.why+')'}, dream ${b.ok?'solved':'missed ('+b.why+')'}`}).join('\n');
+ try{await navigator.clipboard.writeText(t);$('msg').textContent='Results copied.'}catch{$('msg').textContent='Copying was blocked in this view.'}};
+const start=s=>{let x=s;if(!valid(x))try{x=JSON.parse(localStorage.getItem(KEY))}catch{}if(valid(x))S=x;draw()};
+const h=window.claude?.hot;h?.snapshot?.(()=>S);if(h?.ready)h.ready(start);else start(h?.data);
+(async()=>{let s=null;try{s=await window.claude?.use?.('sample')}catch{}sample=s||null;$('msg').textContent=s?'Ready when you are.':'Live runs aren\'t available in this view. Open this page on claude.ai while signed in.';draw()})();
+}
+</script>
+</body>
+</html>
