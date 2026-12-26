@@ -38,7 +38,7 @@ void main(){vec2 p=floor(gl_FragCoord.xy);float y=R.y-1.-p.y+S,x=(p.x+.5)/R.x*2.
  float n=clamp(floor(L+B(vec2(p.x,y))),0.,9.);vec3 col=pal(n);float lo=floor(L);vec3 flat_=mix(pal(clamp(lo,0.,9.)),pal(clamp(lo+1.,0.,9.)),clamp(L-lo,0.,1.));col=mix(flat_,col,.12+.88*smoothstep(1.,2.2,L));
  if(open_&&y<H*1.02&&mod(p.x,3.)<.5&&mod(y,3.)<.5)col+=vec3(9,11,20)*step(.35,h1(floor(vec2(p.x,y)/3.)))*(.4+.6*smoothstep(.2,1.,abs(x)));
  if(open_&&L<2.6){float z=9.;vec2 v=vec2(p.x,y),b=floor(v/z),o=v-b*z;float a=h1(b+.5),ax=abs(b.x*z+5.-R.x*.5),by=b.y*z+5.;bool hero=y<H*1.02;
-  bool clear=hero?(M<.5?(ax<mix(66.,R.x,nar)&&by>H*mix(.2,.16,nar)&&by<H*mix(.74,.62,nar)):(b.x*z<R.x*mix(.62,1.,nar)&&by>H*.2&&by<H*.84)):ax<min(R.x,114.);
+  bool clear=hero?(M<.5?(ax<mix(66.,R.x,nar)&&by>H*mix(.2,.16,nar)&&by<H*mix(.74,.62,nar)):(b.x*z<R.x*mix(.62,1.,nar)&&by>H*.2&&by<H*.84)):ax<min(R.x,121.);
   float want=hero?mix(.3,1.,smoothstep(.2,.8,abs(x)))*(.62+.38*smoothstep(.05,.5,y/H)):.34;
   if(a<want&&!clear){vec2 s=1.+floor(vec2(h1(b+3.1),h1(b+7.7))*(z-2.)),d=abs(o-s);float c=h1(b+11.3),w=sin(T*(.5+c)+c*40.)*.5+.5,big=step(.8,h1(b+5.9));
    vec3 sc=c>.72?pal(9.):c>.46?pal(6.):c>.22?pal(4.):pal(3.);if(big>.5&&w<.2)sc=pal(4.);if(d.x+d.y<.5||(big>.5&&d.x+d.y<1.5&&s.x<z-1.&&s.y<z-1.))col=sc;}}

@@ -36,7 +36,7 @@ h1,h2{font-weight:400!important;letter-spacing:0!important}
 <h1>Can dreaming solve what thinking can't?</h1>
 <p>One AI gets twenty hard puzzles, twice. Once it thinks harder. Once it dreams first. Both get the same number of requests, and code checks the answers.</p>
 </header>
-<main>
+<style>.pubn{display:none}.pub .pubn{display:grid;gap:18px;padding-block:8px 64px}.pub .duel,.pub .ctl,.pub #top,.pub #puz summary span:nth-child(n+3),.pub #puz .two,.pub #wrote,.pub #notes{display:none!important}.pub #puz summary{grid-template-columns:2.2em minmax(0,1fr)}</style><main><section class="in pubn"><p>This is the test we'll judge ourselves by, and it hasn't been run yet. The rules and all twenty puzzles were fixed before the first run, and we'll post the result here whichever side wins.</p><div class="row"><a class="btn" href="#pt">Try the puzzles yourself</a></div></section>
 <section class="duel" aria-label="Score">
 <div class="half" id="ht"><h2>Think</h2>
 <svg viewBox="0 0 400 110" aria-hidden="true"><path class="t" d="M20 74H380" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="20" cy="74" r="13" fill="currentColor"/><circle cx="380" cy="74" r="10" fill="#111b38" stroke="currentColor" stroke-width="5"/></svg>
@@ -78,9 +78,9 @@ pre{margin:0;overflow-x:auto;font:16px/1.35 ui-monospace,Menlo,Consolas,monospac
 @media(max-width:560px){.two{grid-template-columns:minmax(0,1fr)}summary{grid-template-columns:1.6em minmax(0,1fr) 4em 4em;font-size:16px}}
 </style>
 <section class="list"><div class="in" style="display:grid;gap:18px">
-<h2>Every puzzle, every answer</h2>
+<h2 id="pt">Every puzzle, every answer</h2>
 <div><div id="top" style="display:grid;grid-template-columns:2.2em minmax(0,1fr) 5.6em 5.6em;gap:8px;padding-bottom:8px;font-weight:700"><span></span><span>Puzzle</span><span>Think</span><span>Dream</span></div><div id="puz"></div></div>
-<h2 style="margin-top:20px">What each side wrote</h2>
+<h2 id="wrote" style="margin-top:20px">What each side wrote</h2>
 <div id="notes"><p>The working from each round appears here once it has run.</p></div>
 </div></section>
 </main>
@@ -112,7 +112,7 @@ const result=(p,side)=>{const r=rounds()[Math.floor((p.id-1)/4)];return r?{...ch
 const chance=(a,b)=>{const n=a+b;if(!n)return 1;let c=1,s=0;for(let i=0;i<=Math.min(a,b);i++){s+=c;c=c*(n-i)/(i+1)}return Math.min(1,2*s/2**n)};
 const tally=()=>{const o={both:0,think:0,dream:0,none:0};for(const p of BANK[S.level]){const t=result(p,'think'),d=result(p,'dream');if(t)o[t.ok?d.ok?'both':'think':d.ok?'dream':'none']++}return o};
 function verdict(o,done){
- if(!done)return'Nothing has run yet. Nobody knows who wins.';
+ if(!done)return'Who solves more? Start round 1 to find out.';
  if(done<5)return`After ${done*4} of 20 puzzles: ${o.dream} solved only by dreaming, ${o.think} only by thinking.`;
  if(o.both>=17)return'Too easy. Both sides solved nearly everything, so this level can\'t tell them apart.';
  if(o.none>=17)return'Too hard. Neither side solved much, so this level can\'t tell them apart.';
@@ -163,7 +163,7 @@ $('copy').onclick=async()=>{const o=tally(),t=`Think vs dream, ${S.level} level,
  try{await navigator.clipboard.writeText(t);$('msg').textContent='Results copied.'}catch{$('msg').textContent='Copying was blocked in this view.'}};
 const start=s=>{let x=s;if(!valid(x))try{x=JSON.parse(localStorage.getItem(KEY))}catch{}if(valid(x))S=x;draw()};
 const h=window.claude?.hot;h?.snapshot?.(()=>S);if(h?.ready)h.ready(start);else start(h?.data);
-(async()=>{let s=null;try{s=await window.claude?.use?.('sample')}catch{}sample=s||null;$('msg').textContent=s?'Ready when you are.':'This test runs on Claude, so it can\'t run on this public page yet. You can still read every puzzle below.';draw()})();
+(async()=>{let s=null;try{s=await window.claude?.use?.('sample')}catch{}sample=s||null;if(!s){document.body.classList.add('pub');$('pt').textContent='The twenty puzzles';}$('msg').textContent=s?'Ready when you are.':'';draw()})();
 }
 </script>
 </body>
