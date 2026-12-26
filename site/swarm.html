@@ -3,21 +3,21 @@
 <title>The Price of One Dreamer | Canorum</title>
 <meta name="claude:search" content="A research paper draft by Canorum on swarms of search agents, some that chase the goal and some that dream. It shows proofs, a swarm experiment with two figures, a failed prediction about sharing, limits and references. Pale paper sheet with serif text on a black page. A multi-agent systems preprint or working paper.">
 <meta name="description" content="The Price of One Dreamer, a working paper from Canorum.">
-<link rel="icon" type="image/png" sizes="192x192" href="icon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="canonical" href="https://canorum.vercel.app/swarm.html">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://canorum.vercel.app/swarm">
 <meta name="theme-color" content="#0c0e18">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Canorum">
 <meta property="og:title" content="The Price of One Dreamer | Canorum">
 <meta property="og:description" content="The Price of One Dreamer, a working paper from Canorum.">
-<meta property="og:url" content="https://canorum.vercel.app/swarm.html">
+<meta property="og:url" content="https://canorum.vercel.app/swarm">
 <meta property="og:image" content="https://canorum.vercel.app/share.png">
 <meta property="og:image:alt" content="Canorum. It makes your agent dream.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="paper.css"></head><body><a class="skip" href="#main">Skip to content</a>
-<header class="bar"><div class="in"><a class="logo" href="index.html"><canvas class="mini" width="25" height="25" aria-hidden="true"></canvas>Canorum</a><nav aria-label="Main"><a href="index.html">Home</a><a href="index.html#pricing">Pricing</a><a href="start.html">Setup</a><a href="science.html" class=sc aria-current=page>Science</a></nav><a class="btn" href="start.html">Start free</a></div></header>
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/paper.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="in"><a class="logo" href="/"><canvas class="mini" width="25" height="25" aria-hidden="true"></canvas>Canorum</a><nav aria-label="Main"><a href="/">Home</a><a href="/#pricing">Pricing</a><a href="/setup">Setup</a><a href="/science" class=sc aria-current=page>Science</a></nav><a class="btn" href="/setup">Start free</a></div></header>
 <main id="main"><article class="sheet">
 <h1>The Price of One Dreamer</h1>
 <p class="sub">Why a swarm that agrees can fail, and what it costs to prevent it</p>
@@ -28,7 +28,7 @@
 <h2>1. Introduction</h2>
 <p>If one agent cannot solve a problem, the obvious response is to use more of them. This works when agents fail for different reasons. It does not work when they fail for the same reason.</p>
 <p>Copies of one agent judge ideas in the same way. They find the same ideas attractive, and they avoid the same ones. If the solution lies behind a step that looks like a mistake, every copy will refuse that step, and the refusal of a thousand copies carries no more information than the refusal of one.</p>
-<p>In our <a href="paper.html">first paper</a> we studied one agent that divides its time between following its goal and dreaming. Dreaming let it escape large traps, but on ordinary puzzles it cost between 1.34 and 1.67 times as many steps. A swarm changes this trade. It does not have to divide anyone's time. It can give the whole task of dreaming to one member and leave the rest alone.</p>
+<p>In our <a href="/dreaming">first paper</a> we studied one agent that divides its time between following its goal and dreaming. Dreaming let it escape large traps, but on ordinary puzzles it cost between 1.34 and 1.67 times as many steps. A swarm changes this trade. It does not have to divide anyone's time. It can give the whole task of dreaming to one member and leave the rest alone.</p>
 <p>We ask three questions. When does a larger swarm not help? How many dreamers does it need, and what do they cost? Should they share what they find?</p>
 
 <h2>2. Related work</h2>
@@ -55,7 +55,7 @@
 <p>Five statements were written into the code before the runs: four predictions, and one question left open. They were not lodged with an outside registry.</p>
 <h3>5.1 The trap</h3>
 <p>We used the largest problem of the first paper: a 12-move escape route and a trap of 88,578 states. We varied the number of agents from 1 to 64.</p>
-<figure><img src="fig_swarm.png" alt="Line plot of rounds against swarm size on log scales. Goal-followers apart stay flat at 88,585. Goal-followers sharing fall to 1,392 at 64 agents. Dreamers sharing fall to 106. Dreamers apart fall to 18."><figcaption><b>Figure 1. More agents that agree do not help. More agents that dream do.</b> Points are geometric means. Sharing swarms were simulated 30 times per point for dreamers and twice for goal-followers, whose times barely vary. Dreamers apart are the fastest of <i>A</i> draws from 300 simulated dreamers, repeated 4,000 times. Both axes are logarithmic.</figcaption></figure>
+<figure><img src="/fig_swarm.png" alt="Line plot of rounds against swarm size on log scales. Goal-followers apart stay flat at 88,585. Goal-followers sharing fall to 1,392 at 64 agents. Dreamers sharing fall to 106. Dreamers apart fall to 18."><figcaption><b>Figure 1. More agents that agree do not help. More agents that dream do.</b> Points are geometric means. Sharing swarms were simulated 30 times per point for dreamers and twice for goal-followers, whose times barely vary. Dreamers apart are the fastest of <i>A</i> draws from 300 simulated dreamers, repeated 4,000 times. Both axes are logarithmic.</figcaption></figure>
 <div class="scroll"><table><caption><b>Table 1. Rounds needed on the largest trap.</b> Geometric means.</caption><thead><tr><th>Swarm</th><th class="n">1 agent</th><th class="n">8 agents</th><th class="n">64 agents</th></tr></thead><tbody>
 <tr><td>Goal-followers, apart</td><td class="n">88,585</td><td class="n">88,585</td><td class="n">88,585</td></tr><tr><td>Goal-followers, sharing</td><td class="n">88,585</td><td class="n">11,080</td><td class="n">1,392</td></tr><tr><td>One dreamer, the rest goal-followers, apart</td><td class="n"></td><td class="n">1,100</td><td class="n">1,107</td></tr><tr><td>One dreamer, the rest goal-followers, sharing</td><td class="n"></td><td class="n">490</td><td class="n">304</td></tr><tr><td>Dreamers, sharing</td><td class="n">1,055</td><td class="n">269</td><td class="n">106</td></tr><tr><td><b>Dreamers, apart</b></td><td class="n"><b>1,093</b></td><td class="n"><b>72</b></td><td class="n"><b>18</b></td></tr></tbody></table></div>
 <p><b>Agreement.</b> Goal-followers working apart needed 88,585 rounds at every size, as Proposition 1 requires. Sharing let them divide the trap, so their time fell in proportion to their number, but they still had to clear it.</p>
@@ -68,7 +68,7 @@
 <p>We had left open whether one dreamer should share with goal-followers. Usually it helped: at eight agents, 490 rounds against 1,100. With only two agents it was slower, 2,046 against 1,105. On a smaller trap of 9,846 states, sharing helped at every size.</p>
 <h3>5.3 The price on ordinary puzzles</h3>
 <p>We drew 500 ice mazes and 500 water-jug problems at random and gave each to eight agents. We replaced 0, 1, 2, 4 or 8 goal-followers with dreamers, and ran each mix six times.</p>
-<figure><img src="fig_price.png" alt="Line plot of rounds relative to no dreamers. With one, two or four dreamers of eight the ratio stays between 0.95 and 1.06. With eight it is 1.59 for ice mazes and 1.98 for water jugs."><figcaption><b>Figure 2. A few dreamers cost almost nothing. A swarm of only dreamers is slow.</b> Agents work apart. Points are geometric means over puzzles, with 95% bootstrap intervals.</figcaption></figure>
+<figure><img src="/fig_price.png" alt="Line plot of rounds relative to no dreamers. With one, two or four dreamers of eight the ratio stays between 0.95 and 1.06. With eight it is 1.59 for ice mazes and 1.98 for water jugs."><figcaption><b>Figure 2. A few dreamers cost almost nothing. A swarm of only dreamers is slow.</b> Agents work apart. Points are geometric means over puzzles, with 95% bootstrap intervals.</figcaption></figure>
 <p>We predicted that one dreamer in eight would cost less than 5%. It cost nothing that we could measure. Rounds changed by a factor of 0.973 on ice mazes (95% interval 0.961 to 0.983), a small gain, and 0.992 on water jugs (0.970 to 1.010). Four dreamers gave 0.945 and 1.060. Eight dreamers, with nobody following the goal, gave 1.589 and 1.982.</p>
 <p>On a shared board, one dreamer in eight changed rounds by 1.001 and 1.004. Two gave 1.003 and 1.023. The cost is small but real by the time half the swarm is dreaming, at 1.008 and 1.059.</p>
 
@@ -98,4 +98,4 @@
 <li>Luby, M., Sinclair, A., and Zuckerman, D. (1993). Optimal speedup of Las Vegas algorithms. <i>Information Processing Letters</i>. <a href="https://doi.org/10.1016/0020-0190%2893%2990029-9">doi.org/10.1016/0020-0190(93)90029-9</a></li>
 <li>Yang, Y., Qu, C., Wen, M., et al. (2026). Understanding agent scaling in LLM-based multi-agent systems via diversity. Preprint. <a href="https://doi.org/10.48550/arXiv.2602.03794">arXiv:2602.03794</a></li></ul>
 </article></main>
-<footer class="end"><div class="in"><div class="cols"><div><a class="logo" href="index.html"><canvas class="mini" width="25" height="25" aria-hidden="true"></canvas>Canorum</a><a class="btn" href="start.html">Start free</a></div><div><b>Product</b><a href="index.html#how">Watch it dream</a><a href="index.html#mine">Dream for me</a><a href="index.html#play">Play with it</a><a href="index.html#pricing">Pricing</a></div><div><b>Build</b><a href="start.html">Setup</a><a href="start.html#tools">The six tools</a><a href="start.html#swarm">Run a swarm</a><a href="https://github.com/kavya5cloud/Canorum">Source code</a><a href="privacy.html">Privacy and security</a></div><div><b>Research</b><a href="science.html">Science</a><a href="paper.html">Dreaming paper</a><a href="swarm.html">Swarm paper</a><a href="test.html">The open test</a></div></div><div class="low"><span>Canorum, December 2026. Other names and logos belong to their owners, who don't endorse Canorum.</span><div class="row" style="gap:0"><!--snd--><button class="txt still-b">Pause motion</button></div></div></div><div class="giant" aria-hidden="true"><canvas class="mini" width="25" height="25"></canvas><div class="word">Canorum</div></div></footer><script src="bg.js"></script><script src="dreamer.js"></script></body></html>
+<footer class="end"><div class="in"><div class="cols"><div><a class="logo" href="/"><canvas class="mini" width="25" height="25" aria-hidden="true"></canvas>Canorum</a><a class="btn" href="/setup">Start free</a></div><div><b>Product</b><a href="/#how">Watch it dream</a><a href="/#mine">Dream for me</a><a href="/#play">Play with it</a><a href="/#pricing">Pricing</a></div><div><b>Build</b><a href="/setup">Setup</a><a href="/setup#tools">The six tools</a><a href="/setup#swarm">Run a swarm</a><a href="/code">Read the code</a><a href="/privacy">Privacy</a><a href="/security">Security</a></div><div><b>Research</b><a href="/science">Science</a><a href="/dreaming">Dreaming paper</a><a href="/swarm">Swarm paper</a><a href="/test">The open test</a></div></div><div class="low"><span>Canorum, December 2026. Other names and logos belong to their owners, who don't endorse Canorum.</span><div class="row" style="gap:0"><!--snd--><button class="txt still-b">Pause motion</button></div></div></div><div class="giant" aria-hidden="true"><canvas class="mini" width="25" height="25"></canvas><div class="word">Canorum</div></div></footer><script src="/bg.js"></script><script src="/dreamer.js"></script></body></html>

@@ -10,7 +10,7 @@ Say which version you used (`python3 canorum.py version`), what you did and what
 
 ## What Canorum protects
 
-- `canorum.py` makes no network requests and runs no commands. It only reads and writes its own database.
+- `canorum.py` makes no network requests. It only reads and writes its own database, and opens your browser when you ask for the journal.
 - On Mac and Linux, only your user account can read the database.
 - The dream journal listens on this computer only. It needs a secret link that changes each time, refuses requests meant for other addresses, and shows everything as plain text.
 - The website runs no scripts from other companies and sets no cookies. A strict Content Security Policy enforces the first part.

@@ -1,0 +1,1 @@
+document.getElementById('cp').onclick=async()=>{const m=document.getElementById('cm');try{await navigator.clipboard.writeText(await(await fetch('canorum.txt')).text());m.textContent='Copied. Save it as canorum.py.'}catch{m.textContent='Copying was blocked. Select the code below.'}};
