@@ -1,3 +1,4 @@
+@font-face{font-family:Newsreader;src:url(newsreader.woff2) format("woff2");font-weight:200 800;font-display:swap}@font-face{font-family:Newsreader;src:url(newsreader-italic.woff2) format("woff2");font-weight:200 800;font-style:italic;font-display:swap}
 .sheet{background:#f5f8fe;color:#0a0f1e;max-width:860px;margin:clamp(18px,5vw,56px) auto;padding:clamp(28px,7vw,84px) clamp(20px,8vw,96px);font:18px/1.62 Newsreader,"Liberation Serif",Georgia,serif}
 .sheet p{max-width:none}.sheet h1{font:600 clamp(32px,5.4vw,46px)/1.12 Newsreader,"Liberation Serif",Georgia,serif;text-align:center}
 .sub{text-align:center;font-size:21px;font-style:italic;margin-top:12px}.by{text-align:center;margin-top:18px}

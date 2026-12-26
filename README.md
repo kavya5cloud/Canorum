@@ -1,8 +1,8 @@
 # Canorum
 
-**It makes your agent dream.**
+**It makes your agent dream.** See it at [canorum.vercel.app](https://canorum.vercel.app).
 
-![The Canorum home page](site/preview.png)
+![The Canorum home page](docs/preview.png)
 
 Canorum is an MCP server for AI agents. Your agent hands over its ideas, and Canorum picks which one to try next. When nothing works, it puts the agent to sleep: it scrambles what the agent tried into a strange place with one impossible law, and the agent dreams there. The agent wakes up with new ideas and tests them for real.
 
@@ -23,7 +23,7 @@ Then tell your agent:
 
 > Use Canorum to work on this. Give it at least five ideas, including two you'd normally reject.
 
-To make it dream straight away, say "Sleep on this with Canorum." To read its dreams in your browser, run `python3 ~/canorum.py ui`.
+To make it dream straight away, say "Sleep on this with Canorum." To read its dreams in your browser, run `python3 ~/canorum.py ui`. To delete everything it saved, run `python3 ~/canorum.py forget`.
 
 ## The tools
 
@@ -46,6 +46,10 @@ Give several agents the same project name and every eighth one becomes the dream
 - **We haven't tested whether dreams help a real AI agent.**
 - Canorum passes its tests with the official MCP Python client. It hasn't been tried inside each app listed above yet.
 
+## Security and privacy
+
+Canorum works on your computer and makes no network requests. Read [SECURITY.md](SECURITY.md) for what it protects, what it can't, and how to report a problem.
+
 ## What's here
 
 - `canorum.py` and `test_canorum.py`: the product and its tests (`python3 test_canorum.py`)
@@ -57,4 +61,4 @@ Give several agents the same project name and every eighth one becomes the dream
 
 ## Credits
 
-The site uses [Geist](https://github.com/vercel/geist-font), under the SIL Open Font License. Other names and logos belong to their owners, who don't endorse Canorum.
+The site uses [Geist](https://github.com/vercel/geist-font) and Newsreader, under the SIL Open Font License. Other names and logos belong to their owners, who don't endorse Canorum.

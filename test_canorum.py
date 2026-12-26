@@ -62,4 +62,34 @@ class T(unittest.TestCase):
         msgs = ['{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}', '{"jsonrpc":"2.0","method":"notifications/initialized"}', 'junk', '[]', '{"jsonrpc":"2.0","id":2,"method":"tools/list"}', '{"jsonrpc":"2.0","id":3,"method":"nope"}', '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"start","arguments":{"goal":"ünïcode 🌊"}}}']
         o = subprocess.run([sys.executable, c.__file__], input="\n".join(msgs).encode(), capture_output=True, timeout=20); r = [json.loads(l) for l in o.stdout.decode().splitlines()]
         s.assertEqual(o.stderr, b""); s.assertEqual([x.get("id") for x in r], [1, None, None, 2, 3, 4]); s.assertEqual(len(r[3]["result"]["tools"]), 6)
+    @unittest.skipIf(os.name == "nt", "file modes are a Unix idea")
+    def test_files_are_private(s):
+        s.call("start", goal="secret"); f = [x for x in os.listdir(s.d.name) if x.startswith("canorum.db")]; s.assertTrue(f)
+        for x in f: s.assertEqual(os.stat(os.path.join(s.d.name, x)).st_mode & 0o077, 0, x)
+        os.chmod(os.path.join(s.d.name, "canorum.db"), 0o644); c.connect().close(); s.assertEqual(os.stat(os.path.join(s.d.name, "canorum.db")).st_mode & 0o777, 0o600)
+    def test_limit(s):
+        old, c.MOST_IDEAS = c.MOST_IDEAS, 5
+        try: x = s.call("start", goal="g", ideas=s.I(1, 2, 3))["session"]; s.assertIn("already holds", s.call("report", session=x, ideas=s.I(4, 5, 6)))
+        finally: c.MOST_IDEAS = old
+    def test_journal_needs_the_link(s):
+        import http.client, re
+        s.call("start", goal="<img src=x onerror=alert(1)>")
+        p = subprocess.Popen([sys.executable, "-u", c.__file__, "ui"], stdout=subprocess.PIPE, env={**os.environ, "CANORUM_NO_BROWSER": "1"})
+        try:
+            key = re.search(r"key=(\S+)", p.stdout.readline().decode()).group(1)
+            def get(path, host="127.0.0.1:4177"):
+                h = http.client.HTTPConnection("127.0.0.1", 4177, timeout=5); h.request("GET", path, headers={"Host": host}); r = h.getresponse(); b = r.read(); h.close(); return r, b
+            for path in ("/", "/data", "/?key=", "/data?key=wrong", "/data?key=%ff", f"/../data?x={key}"): s.assertEqual(get(path)[0].status, 403, path)
+            s.assertEqual(get(f"/data?key={key}", "evil.example")[0].status, 403); s.assertEqual(get(f"/nope?key={key}")[0].status, 404)
+            r, b = get(f"/data?key={key}"); s.assertEqual(r.status, 200); s.assertEqual(json.loads(b)[0]["goal"], "<img src=x onerror=alert(1)>")
+            r, b = get(f"/?key={key}"); s.assertNotIn(b"onerror", b); s.assertIn("default-src 'none'", r.getheader("Content-Security-Policy")); s.assertEqual(r.getheader("X-Frame-Options"), "DENY"); s.assertIsNone(r.getheader("Access-Control-Allow-Origin"))
+        finally: p.terminate(); p.wait(); p.stdout.close()
+    def test_forget(s):
+        run = lambda a: subprocess.run([sys.executable, c.__file__, "forget"], input=a, capture_output=True, timeout=20).stdout.decode()
+        s.db.close(); keep = os.path.join(s.d.name, "mine.txt"); open(keep, "w").close(); s.assertIn("Nothing was deleted", run(b"no\n")); s.assertIn("Nothing was deleted", run(b"")); s.assertIn("Deleted", run(b"yes\n"))
+        s.assertEqual(os.listdir(s.d.name), ["mine.txt"]); s.assertIn("hasn't saved", run(b"yes\n")); s.db = c.connect()
+    def test_hostile_messages(s):
+        bad = ['{"id":1,"method":"tools/call","params":[1]}', '{"id":2,"method":"tools/call","params":{"name":[]}}', '{"id":3,"method":"tools/call","params":{"name":"next","arguments":{"session":' + "9" * 60 + '}}}', '{"id":4,"method":"tools/call","params":{"name":"start","arguments":{"goal":"\\ud800"}}}', "[" * 100000, '{"id":5,"method":"ping"}']
+        o = subprocess.run([sys.executable, c.__file__], input="\n".join(bad).encode(), capture_output=True, timeout=30); r = [json.loads(l) for l in o.stdout.decode().splitlines()]
+        s.assertEqual(len(r), 6); s.assertEqual(r[-1], {"jsonrpc": "2.0", "id": 5, "result": {}}); s.assertTrue(all("error" in x for x in r[:5]))
 if __name__ == "__main__": unittest.main()

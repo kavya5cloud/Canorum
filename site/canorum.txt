@@ -7,11 +7,14 @@ Everything stays in ~/.canorum on your computer. It makes no network requests.
   python3 canorum.py          run as an MCP server (your AI app does this)
   python3 canorum.py setup    show how to connect it
   python3 canorum.py ui       open the dream journal in your browser
+  python3 canorum.py forget   delete everything Canorum has saved
+  python3 canorum.py version  show the version
 """
 import json, os, random, re, sqlite3, sys, time
 
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 CALM, STUCK, STUCK_AFTER, SWARM = 1 / 8, 1 / 2, 4, 8
+MOST_IDEAS = 5000  # per project, so a runaway agent can't fill the disk
 rng = random.Random(os.environ.get("CANORUM_SEED"))
 
 
@@ -46,7 +49,14 @@ def home():
 
 def connect():
     os.makedirs(home(), mode=0o700, exist_ok=True)
-    db = sqlite3.connect(os.path.join(home(), "canorum.db"), timeout=20, isolation_level=None)
+    path = os.path.join(home(), "canorum.db")
+    os.close(os.open(path, os.O_CREAT | os.O_RDWR, 0o600))  # only you can read it
+    for f in (path, path + "-wal", path + "-shm"):
+        try:
+            os.chmod(f, 0o600)  # also closes files that an older version left open
+        except OSError:
+            pass
+    db = sqlite3.connect(path, timeout=20, isolation_level=None)
     db.row_factory = sqlite3.Row
     db.execute("pragma journal_mode=wal")
     db.executescript("""
@@ -94,6 +104,8 @@ def add(db, s, ideas, dream=None):
         if isinstance(p, bool) or not isinstance(p, (int, float)) or not 0 <= p <= 10:
             raise Oops("Each idea needs 'idea' (text) and 'promise' (0 to 10).")
         clean.append((text(i.get("idea"), "idea"), int(round(p))))
+    if db.execute("select count(*) from ideas where project=?", (s["project"],)).fetchone()[0] + len(clean) > MOST_IDEAS:
+        raise Oops(f"This project already holds {MOST_IDEAS} ideas. Test some of them, or start a new project.")
     n = 0
     for t, p in clean:
         key = re.sub(r"\W+", " ", t.lower()).strip() or t
@@ -304,37 +316,48 @@ def serve():
 
 # ---- The dream journal in a browser -------------------------------------------
 PAGE = r"""<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Canorum journal</title><style>
-body{margin:0;background:#04060d;color:#e8f2ff;font:17px/1.5 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:28px 18px 60px}h1{font:700 34px/1 ui-monospace,Menlo,Consolas,monospace;margin:0 0 6px}h2{font-size:22px;margin:34px 0 10px;overflow-wrap:anywhere}p{margin:0;color:#9db2d8}
-.dr{background:#1a44c2;padding:18px 20px;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}.dr b{display:block;margin-bottom:6px}
+body{margin:0;background:#0c0e18;color:#f5ecdf;font:17px/1.5 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:28px 18px 60px}h1{font:700 34px/1 ui-monospace,Menlo,Consolas,monospace;margin:0 0 6px}h2{font-size:22px;margin:34px 0 10px;overflow-wrap:anywhere}p{margin:0;color:#b4bdd6}
+.dr{background:#2a4199;padding:18px 20px;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}.dr b{display:block;margin-bottom:6px}
 .map{display:flex;flex-wrap:wrap;gap:3px;margin:12px 0}.map i{width:14px;height:14px;background:#1a2750}.map .dead_end{background:#e8f2ff}.map .progress{background:#2e6cec}.map .solved{background:#5cb0ff;outline:2px solid #fff}.map .trying{background:#9db2d8}
-ol{list-style:none;margin:0;padding:0}li{border-top:1px solid #1a2750;padding:10px 0;display:grid;grid-template-columns:6em 1fr;gap:4px 14px;overflow-wrap:anywhere}li b{color:#5cb0ff}li small{grid-column:2;color:#9db2d8;font-size:15px}</style>
+ol{list-style:none;margin:0;padding:0}li{border-top:1px solid #1a2750;padding:10px 0;display:grid;grid-template-columns:6em 1fr;gap:4px 14px;overflow-wrap:anywhere}li b{color:#5cb0ff}li small{grid-column:2;color:#b4bdd6;font-size:15px}</style>
 <main><h1>Canorum</h1><p id="s">Loading</p><div id="o"></div></main><script>
 const L={dead_end:'Dead end',progress:'Progress',solved:'Solved',trying:'Trying now'},E=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
-async function go(){try{const d=await(await fetch('/data')).json(),o=E('div');s.textContent=d.length?'Updates by itself. Squares are ideas: dark is waiting, white is a dead end, blue is progress.':'No dreams yet. Connect an agent and give it something hard.';
-for(const p of d){o.append(E('h2',p.goal),E('p',`${p.agents} agent${p.agents==1?'':'s'}, ${p.ideas.length} ideas, ${p.dreams.length} dream${p.dreams.length==1?'':'s'}`));const m=E('div',null,'map');for(const i of p.ideas){const e=E('i',null,i.status);e.title=i.text;m.append(e)}for(const w of p.dreams){const q=E('div',null,'dr');q.append(E('b','A dream in '+w.place),w.story);o.append(q)}const l=E('ol');for(const i of p.ideas.filter(i=>i.status!='waiting').sort((a,b)=>(b.closed||9e12)-(a.closed||9e12)).slice(0,40)){const r=E('li');r.append(E('b',i.dream?'Dreamed':i.mode=='long_shot'?'Long shot':'Thought'),E('span',i.text),E('small',`${L[i.status]}. Looked ${i.promise} out of 10.${i.note?' '+i.note:''}`));l.append(r)}o.append(m,l)}
+async function go(){try{const d=await(await fetch('/data'+location.search)).json(),o=E('div');s.textContent=d.length?'Updates by itself. Squares are ideas: dark is waiting, white is a dead end, blue is progress.':'No dreams yet. Connect an agent and give it something hard.';
+for(const p of d){o.append(E('h2',p.goal),E('p',`${p.agents} agent${p.agents==1?'':'s'}, ${p.ideas.length} idea${p.ideas.length==1?'':'s'}, ${p.dreams.length} dream${p.dreams.length==1?'':'s'}`));const m=E('div',null,'map');for(const i of p.ideas){const e=E('i',null,i.status);e.title=i.text;m.append(e)}for(const w of p.dreams){const q=E('div',null,'dr');q.append(E('b','A dream in '+w.place),w.story);o.append(q)}const l=E('ol');for(const i of p.ideas.filter(i=>i.status!='waiting').sort((a,b)=>(b.closed||9e12)-(a.closed||9e12)).slice(0,40)){const r=E('li');r.append(E('b',i.dream?'Dreamed':i.mode=='long_shot'?'Long shot':'Thought'),E('span',i.text),E('small',`${L[i.status]}. Looked ${i.promise} out of 10.${i.note?' '+i.note:''}`));l.append(r)}o.append(m,l)}
 document.getElementById('o').replaceChildren(o)}catch{s.textContent='Canorum has stopped. Start it again to see new dreams.'}}go();setInterval(go,2000)</script></html>"""
 
 
 def ui(port=4177):
-    import http.server, webbrowser
+    """Serve the journal to this computer only, and only to someone who has the secret link."""
+    import base64, hashlib, hmac, http.server, secrets, urllib.parse, webbrowser
+    key = secrets.token_urlsafe(24)
+    pin = lambda tag: "'sha256-" + base64.b64encode(hashlib.sha256(re.search(f"<{tag}>(.*?)</{tag}>", PAGE, re.S).group(1).encode()).digest()).decode() + "'"
+    safe = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer", "Cross-Origin-Resource-Policy": "same-origin",
+            "Content-Security-Policy": f"default-src 'none'; script-src {pin('script')}; style-src {pin('style')}; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}
 
     class H(http.server.BaseHTTPRequestHandler):
+        server_version, sys_version = "Canorum", ""
+
         def do_GET(self):
             if self.headers.get("Host") not in (f"127.0.0.1:{port}", f"localhost:{port}"):
                 return self.send_error(403)
-            if self.path == "/data":
+            url = urllib.parse.urlsplit(self.path)
+            given = urllib.parse.parse_qs(url.query).get("key", [""])[0]
+            if not hmac.compare_digest(given.encode("utf-8", "replace"), key.encode()):
+                return self.send_error(403, "Open the full link that Canorum printed")
+            if url.path == "/data":
                 db = connect()
                 ps = db.execute("select project, max(goal) goal, count(*) agents from sessions group by project order by max(created) desc limit 20").fetchall()
                 body = json.dumps([{"goal": p["goal"], "agents": p["agents"], "ideas": [dict(r) for r in db.execute("select text,promise,status,mode,note,closed,dream from ideas where project=? order by id limit 1000", (p["project"],))],
                                     "dreams": [dict(r) for r in db.execute("select place,story from dreams where project=? and woke is not null order by id desc limit 5", (p["project"],))]} for p in ps]).encode()
                 db.close()
                 kind = "application/json"
-            elif self.path == "/":
+            elif url.path == "/":
                 body, kind = PAGE.encode(), "text/html; charset=utf-8"
             else:
                 return self.send_error(404)
             self.send_response(200)
-            for k, v in (("Content-Type", kind), ("Content-Length", str(len(body))), ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff")):
+            for k, v in {"Content-Type": kind, "Content-Length": str(len(body)), **safe}.items():
                 self.send_header(k, v)
             self.end_headers()
             self.wfile.write(body)
@@ -342,13 +365,35 @@ def ui(port=4177):
         def log_message(self, *_):
             pass
 
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", port), H)
-    print(f"Your dream journal is at http://127.0.0.1:{port}  (Ctrl+C to stop)")
-    webbrowser.open(f"http://127.0.0.1:{port}")
+    try:
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", port), H)
+    except OSError:
+        sys.exit(f"Port {port} is busy. A journal may already be open. Close it, then try again.")
+    link = f"http://127.0.0.1:{port}/?key={key}"
+    print(f"Your dream journal: {link}\nThis link works only on this computer, until you press Ctrl+C.", flush=True)
+    if not os.environ.get("CANORUM_NO_BROWSER"):
+        webbrowser.open(link)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
         pass
+
+
+def forget():
+    """Delete the saved ideas and dreams, and nothing else."""
+    files = [f for f in (os.path.join(home(), "canorum.db" + x) for x in ("", "-wal", "-shm")) if os.path.exists(f)]
+    if not files:
+        return print("Canorum hasn't saved anything.")
+    print("This permanently deletes every goal, idea and dream in:\n  " + files[0])
+    try:
+        sure = input("Close your AI app first. Type yes to delete: ").strip().lower() == "yes"
+    except EOFError:
+        sure = False
+    if not sure:
+        return print("Nothing was deleted.")
+    for f in files:
+        os.remove(f)
+    print("Deleted.")
 
 
 def setup():
@@ -367,7 +412,7 @@ Your journal: "{py}" "{me}" ui""")
 
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "serve"
-    {"serve": serve, "setup": setup, "ui": ui}.get(cmd, lambda: sys.exit(__doc__))()
+    {"serve": serve, "setup": setup, "ui": ui, "forget": forget, "version": lambda: print(VERSION)}.get(cmd, lambda: sys.exit(__doc__))()
 
 
 if __name__ == "__main__":
