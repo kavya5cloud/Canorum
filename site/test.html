@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <title>Canorum test</title>
 <meta name="claude:search" content="An experiment page where one AI works on twenty hard puzzles in two ways: thinking harder, or dreaming first. A person starts each round, watches two halves fill with solved puzzles, and can open every puzzle to see both answers and working. Code checks the answers. Dark, pixel-lettered split screen in black and blue. An AI reasoning benchmark and head-to-head test by Canorum.">
+<meta name="description" content="An open test: can dreaming solve what thinking cannot?">
+<link rel="icon" href="icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="style.css">
 <style>
@@ -161,7 +163,7 @@ $('copy').onclick=async()=>{const o=tally(),t=`Think vs dream, ${S.level} level,
  try{await navigator.clipboard.writeText(t);$('msg').textContent='Results copied.'}catch{$('msg').textContent='Copying was blocked in this view.'}};
 const start=s=>{let x=s;if(!valid(x))try{x=JSON.parse(localStorage.getItem(KEY))}catch{}if(valid(x))S=x;draw()};
 const h=window.claude?.hot;h?.snapshot?.(()=>S);if(h?.ready)h.ready(start);else start(h?.data);
-(async()=>{let s=null;try{s=await window.claude?.use?.('sample')}catch{}sample=s||null;$('msg').textContent=s?'Ready when you are.':'Live runs aren\'t available in this view. Open this page on claude.ai while signed in.';draw()})();
+(async()=>{let s=null;try{s=await window.claude?.use?.('sample')}catch{}sample=s||null;$('msg').textContent=s?'Ready when you are.':'This test runs on Claude, so it can\'t run on this public page yet. You can still read every puzzle below.';draw()})();
 }
 </script>
 </body>

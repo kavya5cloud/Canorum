@@ -2,6 +2,8 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Set up Canorum</title>
 <meta name="claude:search" content="The setup page for Canorum, a free add-on that lets AI agents dream when they are stuck. A person gets one file, picks an AI app such as Claude Code, Cursor or Codex, and copies the command that connects it. Also shows what to say, the six tools and how to run a swarm. Black and blue pixel-art install guide and docs.">
+<meta name="description" content="Set up Canorum in Claude Code, Codex, Gemini CLI, Cursor or any local MCP app.">
+<link rel="icon" href="icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="style.css"></head><body data-bg="sub">
 <header class="bar"><div class="in"><a class="logo" href="index.html"><canvas class="mini" width="25" height="25" aria-hidden="true"></canvas>Canorum</a><nav aria-label="Main"><a href="index.html">Home</a><a href="index.html#pricing">Pricing</a><a href="start.html" aria-current=page>Setup</a><a href="science.html" class=sc>Science</a></nav><a class="btn" href="start.html">Start free</a></div></header><main>
@@ -22,6 +24,6 @@ const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);$(m).textCont
 const pick=()=>{const i=K.indexOf(location.hash.slice(1));if(i<0)return;k=i;draw();$('apps').closest('section').scrollIntoView()};addEventListener('hashchange',pick);if(document.readyState==='complete')pick();else addEventListener('load',pick);
 $('cc').onclick=()=>copy(A[k][2],'m2');$('ca').onclick=()=>copy($('ask').textContent,'m3');$('cp').onclick=()=>code?copy(code,'m1'):$('m1').textContent='The code is still loading.';
 fetch('canorum.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{code=t;$('src').textContent=t}).catch(()=>{$('src').textContent='The code could not load here. Reload the page to try again.'});
-(async()=>{let d=null;try{d=await window.claude?.use?.('downloads')}catch{}if(!d)return;$('dl').hidden=false;$('dl').onclick=async()=>{try{await d.save({filename:'canorum.py',data:new Blob([code],{type:'text/x-python'})});$('m1').textContent='Downloaded. Move it to your home folder.'}catch{$('m1').textContent='The download didn\'t go through. Copy the code instead.'}}})();
+(async()=>{let d=null;try{d=await window.claude?.use?.('downloads')}catch{}if(!d){if(!window.claude){$('dl').hidden=false;$('dl').onclick=()=>{const a=document.createElement('a');a.href='canorum.txt';a.download='canorum.py';a.click();$('m1').textContent='Downloading. Save it in your home folder as canorum.py.'}}return}$('dl').hidden=false;$('dl').onclick=async()=>{try{await d.save({filename:'canorum.py',data:new Blob([code],{type:'text/x-python'})});$('m1').textContent='Downloaded. Move it to your home folder.'}catch{$('m1').textContent='The download didn\'t go through. Copy the code instead.'}}})();
 }
 </script></body></html>

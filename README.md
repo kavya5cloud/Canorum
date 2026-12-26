@@ -49,7 +49,7 @@ Give several agents the same project name and every eighth one becomes the dream
 ## What's here
 
 - `canorum.py` and `test_canorum.py`: the product and its tests (`python3 test_canorum.py`)
-- `site/`: the website. Run `python3 -m http.server -d site` to see it. The live dream box only works on claude.ai.
+- `site/`: the website. Run `python3 -m http.server -d site` to see it. `vercel.json` publishes this folder on Vercel. Outside Claude, the dream box gives visitors a prompt to paste into their own AI.
 - `papers/`: two working drafts, not peer reviewed, with their code
 - `font/`: the script that draws Canorum Pixel, the site's lettering
 
