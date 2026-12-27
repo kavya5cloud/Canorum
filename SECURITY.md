@@ -4,7 +4,7 @@ Only the newest version of Canorum gets fixes.
 
 ## Report a problem
 
-Please don't describe a security problem in a public issue. Open the **Security** tab of this repository and choose **Report a vulnerability**. If that button isn't there, open an issue that says only that you'd like to report something privately.
+Please don't describe a security problem in a public issue. Email kavyax888@gmail.com instead.
 
 Say which version you used (`python3 canorum.py version`), what you did and what happened.
 
